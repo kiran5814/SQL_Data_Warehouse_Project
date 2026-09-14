@@ -17,7 +17,7 @@
 - [📊 Data Sources](#-data-sources)
   - [CRM Data](#crm-data)
   - [ERP Data](#erp-data)
-- [⚙️ ETL Process](#️-etl-process-1)
+- [⚙️ ETL Process](#️-etl-process)
   - [1. Extract](#1-extract)
   - [2. Transform](#2-transform)
   - [3. Load](#3-load)
