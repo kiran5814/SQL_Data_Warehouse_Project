@@ -1,80 +1,218 @@
-# SQL_Data_Warehouse_Project
-# Data Warehouse and Analytics Project
+# SQL Data Warehouse Project
 
-Welcome to the **Data Warehouse and Analytics Project** repository! 🚀  
-This project demonstrates a comprehensive data warehousing and analytics solution, from building a data warehouse to generating actionable insights. Designed as a portfolio project, it highlights industry best practices in data engineering and analytics.
-## 🏗️ Data Architecture
+## 📖 Overview
 
-The data architecture for this project follows Medallion Architecture **Bronze**, **Silver**, and **Gold** layers:
+This project demonstrates the design and implementation of a modern SQL Server Data Warehouse using the Medallion Architecture approach (Bronze, Silver, and Gold layers). The solution integrates data from multiple source systems, performs data cleansing and transformation, and delivers analytics-ready datasets for reporting and business intelligence.
+
+The project showcases key Data Engineering and Data Analytics concepts, including ETL development, data modeling, data quality validation, and dimensional modeling.
+
+---
+
+## 🎯 Project Objectives
+
+- Build a scalable SQL Server Data Warehouse.
+- Integrate data from multiple source systems.
+- Implement ETL pipelines for data ingestion and transformation.
+- Ensure data quality through validation and cleansing processes.
+- Design analytical data models using a Star Schema.
+- Provide business-ready datasets for reporting and decision-making.
+
+---
+
+## 🏗️ Architecture
+
+The project follows the Medallion Architecture framework:
 ![Data Architecture](DOCS/DATA_ARCHITECTURE.png)
+### Bronze Layer
+- Raw ingestion layer.
+- Stores source data without transformations.
+- Preserves original records for auditing and recovery.
 
-1. **Bronze Layer**: Stores raw data as-is from the source systems. Data is ingested from CSV Files into SQL Server Database.
-2. **Silver Layer**: This layer includes data cleansing, standardization, and normalization processes to prepare data for analysis.
-3. **Gold Layer**: Houses business-ready data modeled into a star schema required for reporting and analytics.
+### Silver Layer
+- Data cleansing and standardization.
+- Handles missing values, duplicates, and format inconsistencies.
+- Creates trusted and validated datasets.
 
----
-## 🚀 Project Requirements
-
-### Building the Data Warehouse (Data Engineering)
-
-#### Objective
-Develop a modern data warehouse using SQL Server to consolidate sales data, enabling analytical reporting and informed decision-making.
-
-#### Specifications
-- **Data Sources**: Import data from two source systems (ERP and CRM) provided as CSV files.
-- **Data Quality**: Cleanse and resolve data quality issues prior to analysis.
-- **Integration**: Combine both sources into a single, user-friendly data model designed for analytical queries.
-- **Scope**: Focus on the latest dataset only; historization of data is not required.
-- **Documentation**: Provide clear documentation of the data model to support both business stakeholders and analytics teams.
+### Gold Layer
+- Business-ready data layer.
+- Contains fact and dimension tables.
+- Optimized for reporting, dashboards, and analytics.
 
 ---
 
-### BI: Analytics & Reporting (Data Analysis)
+## 📂 Project Structure
 
-#### Objective
-Develop SQL-based analytics to deliver detailed insights into:
-- **Customer Behavior**
-- **Product Performance**
-- **Sales Trends**
+```text
+SQL_Data_Warehouse_Project/
+│
+├── docs/
+│   ├── DATA_ARCHITECTURE.png
+│   ├── ETL.png
+│   ├── data_catalog.md
+│   ├── data_flow.png
+│   ├── data_integration.png
+│   ├── data_layers.pdf
+│   ├── data_model.png
+│   ├── naming_conventions.md
+│   └── placeholder
+│
+├── datasets/
+│   ├── source_crm/
+│   │   ├── cust_info.csv
+│   │   ├── prd_info.csv
+│   │   └── sales_details.csv
+│   │
+│   └── source_erp.csv/
+│       ├── CUST_AZ12.csv
+│       ├── LOC_A101.csv
+│       ├── PX_CAT_G1V2.csv
+│       └── placeholder
+│
+├── scripts/
+│   ├── bronze/
+│   │   ├── ddl_bronze.sql
+│   │   └── proc_load_bronze.sql
+│   │
+│   ├── silver/
+│   │   ├── ddl_silver.sql
+│   │   └── proc_load_silver.sql
+│   │
+│   ├── gold/
+│   │   └── ddl_gold.sql
+│   │
+│   ├── init_database.sql
+│   └── placeholder
+│
+├── tests/
+│   ├── quality_checks_gold.sql
+│   ├── quality_checks_silver.sql
+│   └── placeholder
+│
+├── LICENSE
+└── README.md
+```
+### Folder Description
 
-These insights empower stakeholders with key business metrics, enabling strategic decision-making.  
+| Folder | Purpose |
+|----------|----------|
+| `docs` | Project documentation, architecture diagrams, data model, and naming conventions |
+| `datasets` | Source CRM and ERP datasets used for ETL processing |
+| `scripts` | SQL scripts for database initialization, ETL pipelines, and data warehouse layers |
+| `tests` | Data quality validation and testing scripts |
+| `README.md` | Project overview and documentation |
+| `LICENSE` | Project license information |
+---
 
-## 🛡️ License
+## 🛠️ Technologies Used
 
-This project is licensed under the [MIT License](LICENSE). You are free to use, modify, and share this project with proper attribution.
+- SQL Server
+- T-SQL
+- ETL Development
+- Data Warehousing
+- Data Modeling
+- Star Schema Design
+- Git & GitHub
 
-## About Me
+---
 
-🎓 Aspiring **Data Analyst** and **Data Engineer** with a passion for turning data into actionable insights.
+## 📊 Data Sources
 
-📊 Currently preparing for a career in Data Analytics and Data Engineering by building hands-on projects and strengthening my technical skills.
+### CRM Data
+- Customer information
+- Product details
+- Sales transactions
 
-💻 Skilled in:
+### ERP Data
+- Customer master records
+- Product categories
+- Business operational data
 
-* SQL
-* Python
-* Power BI
-* Microsoft Excel
-* Data Visualization
-* Data Cleaning & Transformation
+---
 
-🚀 As a fresher, I am focused on learning industry best practices in analytics, database management, ETL processes, and data engineering.
+## ⚙️ ETL Process
 
-🌱 Currently learning:
+### 1. Extract
+- Load raw CRM and ERP datasets into the Bronze Layer.
 
-* Advanced SQL
-* Python for Data Analysis
-* Data Engineering Fundamentals
-* Cloud & Big Data Concepts
+### 2. Transform
+- Clean and standardize source data.
+- Remove duplicates.
+- Handle missing values.
+- Validate business rules.
 
-📈 Interested in:
+### 3. Load
+- Populate Silver Layer tables.
+- Create Gold Layer fact and dimension tables.
 
-* Data Analytics
-* Business Intelligence
-* Data Engineering
-* Data Visualization
-* Database Management
+---
 
-📫 Open to internships, entry-level opportunities, and collaborations in the data domain.
+## 📈 Data Model
 
-*"Data is not just numbers; it tells a story waiting to be discovered."*
+The Gold Layer follows a Star Schema design.
+
+### Fact Table
+- Fact Sales
+
+### Dimension Tables
+- Dim Customer
+- Dim Product
+
+
+This structure enables fast analytical queries and reporting.
+
+---
+
+## ✅ Data Quality Checks
+
+The project includes validation processes to ensure:
+
+- No duplicate records
+- Valid primary keys
+- Consistent date formats
+- Accurate business calculations
+- Complete and reliable data
+
+---
+
+## 💡 Business Value
+
+This Data Warehouse supports:
+
+- Sales Performance Analysis
+- Customer Segmentation
+- Product Performance Tracking
+- Trend Analysis
+- Business Intelligence Reporting
+
+---
+
+## 🚀 Key Skills Demonstrated
+
+- SQL Development
+- Data Warehousing
+- ETL Pipeline Design
+- Data Modeling
+- Data Cleansing
+- Data Validation
+- Star Schema Design
+- Business Intelligence Concepts
+
+---
+
+## 🔮 Future Enhancements
+
+- Incremental Data Loading
+- SQL Server Agent Scheduling
+- Power BI Dashboard Integration
+- Data Pipeline Automation
+- Query Performance Optimization
+
+---
+
+## 👨‍💻 Author
+
+**Kiran**
+
+Aspiring Data Analyst | SQL | Excel | Power BI
+
+GitHub: https://github.com/kiran5814
