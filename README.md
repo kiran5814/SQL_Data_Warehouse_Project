@@ -1,4 +1,34 @@
 # SQL Data Warehouse Project
+## 📑 Table of Contents
+
+- [📖 Overview](#-overview)
+- [🎯 Project Objectives](#-project-objectives)
+- [🏗️ Architecture](#️-architecture)
+  - [Data Architecture](#data-architecture)
+  - [Data Flow](#data-flow)
+  - [Data Integration](#data-integration)
+  - [ETL Process](#etl-process)
+  - [Bronze Layer](#bronze-layer)
+  - [Silver Layer](#silver-layer)
+  - [Gold Layer](#gold-layer)
+- [📂 Project Structure](#-project-structure)
+  - [Folder Description](#folder-description)
+- [🛠️ Technologies Used](#️-technologies-used)
+- [📊 Data Sources](#-data-sources)
+  - [CRM Data](#crm-data)
+  - [ERP Data](#erp-data)
+- [⚙️ ETL Process](#️-etl-process-1)
+  - [1. Extract](#1-extract)
+  - [2. Transform](#2-transform)
+  - [3. Load](#3-load)
+- [📈 Data Model](#-data-model)
+  - [Fact Table](#fact-table)
+  - [Dimension Tables](#dimension-tables)
+- [✅ Data Quality Checks](#-data-quality-checks)
+- [💡 Business Value](#-business-value)
+- [🚀 Key Skills Demonstrated](#-key-skills-demonstrated)
+- [🔮 Future Enhancements](#-future-enhancements)
+- [👨‍💻 Author](#-author)
 
 ## 📖 Overview
 
@@ -21,8 +51,18 @@ The project showcases key Data Engineering and Data Analytics concepts, includin
 
 ## 🏗️ Architecture
 
-The project follows the Medallion Architecture framework:
+### Data Architecture
 ![Data Architecture](DOCS/DATA_ARCHITECTURE.png)
+
+### Data Flow
+![Data Flow](DOCS/data_flow.png)
+
+### Data Integration
+![Data Integration](DOCS/data_integration.png)
+
+### ETL Process
+![ETL](DOCS/ETL.png)
+
 ### Bronze Layer
 - Raw ingestion layer.
 - Stores source data without transformations.
