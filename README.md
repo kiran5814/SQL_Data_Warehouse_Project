@@ -1,258 +1,47 @@
-# SQL Data Warehouse Project
-## 📑 Table of Contents
+# From CRM and ERP files to a sales warehouse
 
-- [📖 Overview](#-overview)
-- [🎯 Project Objectives](#-project-objectives)
-- [🏗️ Architecture](#️-architecture)
-  - [Data Architecture](#data-architecture)
-  - [Data Flow](#data-flow)
-  - [Data Integration](#data-integration)
-  - [ETL Process](#etl-process)
-  - [Bronze Layer](#bronze-layer)
-  - [Silver Layer](#silver-layer)
-  - [Gold Layer](#gold-layer)
-- [📂 Project Structure](#-project-structure)
-  - [Folder Description](#folder-description)
-- [🛠️ Technologies Used](#️-technologies-used)
-- [📊 Data Sources](#-data-sources)
-  - [CRM Data](#crm-data)
-  - [ERP Data](#erp-data)
-- [⚙️ ETL Process](#️-etl-process)
-  - [1. Extract](#1-extract)
-  - [2. Transform](#2-transform)
-  - [3. Load](#3-load)
-- [📈 Data Model](#-data-model)
-  - [Fact Table](#fact-table)
-  - [Dimension Tables](#dimension-tables)
-- [✅ Data Quality Checks](#-data-quality-checks)
-- [💡 Business Value](#-business-value)
-- [🚀 Key Skills Demonstrated](#-key-skills-demonstrated)
-- [🔮 Future Enhancements](#-future-enhancements)
-- [👨‍💻 Author](#-author)
+**SQL Server · T-SQL · ETL · Dimensional modeling**
 
-## 📖 Overview
+Can sales analysts join orders to customers and products without duplicating revenue? I built a three-layer warehouse to resolve customer histories, normalize product identifiers and expose a consistent order-line dataset.
 
-This project demonstrates the design and implementation of a modern SQL Server Data Warehouse using the Medallion Architecture approach (Bronze, Silver, and Gold layers). The solution integrates data from multiple source systems, performs data cleansing and transformation, and delivers analytics-ready datasets for reporting and business intelligence.
+![Warehouse architecture](DOCS/DATA_ARCHITECTURE.png)
 
-The project showcases key Data Engineering and Data Analytics concepts, including ETL development, data modeling, data quality validation, and dimensional modeling.
+## Follow a sales line
+
+| Layer | Data decision | Implementation |
+|---|---|---|
+| Bronze | Load six source files into separate tables. Keep the original identifiers for tracing issues. | [Tables](scripts/bronze/ddl_bronze.sql) · [Loader](scripts/bronze/proc_load_bronze.sql) |
+| Silver | Keep the latest customer record per ID with ROW_NUMBER. Use LEAD to derive product version end dates. Reconcile sales with quantity and price. | [Tables](scripts/silver/ddl_silver.sql) · [Transformations](scripts/silver/proc_load_silver.sql) |
+| Gold | Join the current product and customer dimensions to each sales line using left joins so unmatched lines are still visible. | [Three views](scripts/gold/ddl_gold.sql) |
+
+![Gold fact and dimension relationships](DOCS/data_model.png)
+
+## Source checks
+
+| System | Input rows |
+|---|---|
+| CRM | 18,494 customer records · 397 product versions · 60,398 sales lines |
+| ERP | 18,484 customer attributes · 18,484 locations · 37 product categories |
+
+Run `python verify.py` from this directory to check file counts, field widths and the six loader paths using Python 3. The counts describe source rows. Multiple versions can represent one business entity.
+
+## Run in SQL Server Management Studio
+
+> **Use a disposable SQL Server instance.** The initialization script drops an existing DataWarehouse database. Both loaders truncate their target tables on each run.
+
+1. Place the checkout at `C:\sql\SQL_Data_Warehouse_Project` on the SQL Server host or edit the six FROM paths in the bronze loader. Grant the database service read access to the CSV files.
+2. Review [init_database.sql](scripts/init_database.sql) before running it. Select DataWarehouse for subsequent scripts. Use SQL Server 2017 or later for TRIM.
+3. Run the Bronze table script, then its loader definition. Execute `EXEC bronze.load_bronze;` and verify counts before continuing.
+4. Run the Silver table script and loader definition. Execute `EXEC silver.load_silver;` and inspect the [Silver checks](tests/quality_checks_silver.sql).
+5. Create the Gold views. Run [key and orphan checks](tests/quality_checks_gold.sql) and [sales reconciliation](tests/reconcile.sql). Investigate unexpected join expansion before using a dashboard.
+
+## Why these checks matter
+
+One duplicate dimension match can turn a single sale into two rows. Comparing both row count and total sales between Silver and Gold catches changes that checking only the final total could miss. The model uses current product attributes for historical sales. Historical point-in-time analysis would require a date-range join.
+
+[Data flow](DOCS/data_flow.png) · [Integration](DOCS/data_integration.png) · [ETL diagram](DOCS/ETL.png) · [Data catalog](DOCS/data_catalog.md) · [Naming conventions](DOCS/naming_conventions.md) · [Sales analytics project](https://github.com/kiran5814/SQL_Data_Analytics_Project)
+
 
 ---
 
-## 🎯 Project Objectives
-
-- Build a scalable SQL Server Data Warehouse.
-- Integrate data from multiple source systems.
-- Implement ETL pipelines for data ingestion and transformation.
-- Ensure data quality through validation and cleansing processes.
-- Design analytical data models using a Star Schema.
-- Provide business-ready datasets for reporting and decision-making.
-
----
-
-## 🏗️ Architecture
-
-### Data Architecture
-![Data Architecture](DOCS/DATA_ARCHITECTURE.png)
-
-### Data Flow
-![Data Flow](DOCS/data_flow.png)
-
-### Data Integration
-![Data Integration](DOCS/data_integration.png)
-
-### ETL Process
-![ETL](DOCS/ETL.png)
-
-### Bronze Layer
-- Raw ingestion layer.
-- Stores source data without transformations.
-- Preserves original records for auditing and recovery.
-
-### Silver Layer
-- Data cleansing and standardization.
-- Handles missing values, duplicates, and format inconsistencies.
-- Creates trusted and validated datasets.
-
-### Gold Layer
-- Business-ready data layer.
-- Contains fact and dimension tables.
-- Optimized for reporting, dashboards, and analytics.
-
----
-
-## 📂 Project Structure
-
-```text
-SQL_Data_Warehouse_Project/
-│
-├── docs/
-│   ├── DATA_ARCHITECTURE.png
-│   ├── ETL.png
-│   ├── data_catalog.md
-│   ├── data_flow.png
-│   ├── data_integration.png
-│   ├── data_layers.pdf
-│   ├── data_model.png
-│   ├── naming_conventions.md
-│   └── placeholder
-│
-├── datasets/
-│   ├── source_crm/
-│   │   ├── cust_info.csv
-│   │   ├── prd_info.csv
-│   │   └── sales_details.csv
-│   │
-│   └── source_erp.csv/
-│       ├── CUST_AZ12.csv
-│       ├── LOC_A101.csv
-│       ├── PX_CAT_G1V2.csv
-│       └── placeholder
-│
-├── scripts/
-│   ├── bronze/
-│   │   ├── ddl_bronze.sql
-│   │   └── proc_load_bronze.sql
-│   │
-│   ├── silver/
-│   │   ├── ddl_silver.sql
-│   │   └── proc_load_silver.sql
-│   │
-│   ├── gold/
-│   │   └── ddl_gold.sql
-│   │
-│   ├── init_database.sql
-│   └── placeholder
-│
-├── tests/
-│   ├── quality_checks_gold.sql
-│   ├── quality_checks_silver.sql
-│   └── placeholder
-│
-├── LICENSE
-└── README.md
-```
-### Folder Description
-
-| Folder | Purpose |
-|----------|----------|
-| `docs` | Project documentation, architecture diagrams, data model, and naming conventions |
-| `datasets` | Source CRM and ERP datasets used for ETL processing |
-| `scripts` | SQL scripts for database initialization, ETL pipelines, and data warehouse layers |
-| `tests` | Data quality validation and testing scripts |
-| `README.md` | Project overview and documentation |
-| `LICENSE` | Project license information |
----
-
-## 🛠️ Technologies Used
-
-- SQL Server
-- T-SQL
-- ETL Development
-- Data Warehousing
-- Data Modeling
-- Star Schema Design
-- Git & GitHub
-
----
-
-## 📊 Data Sources
-
-### CRM Data
-- Customer information
-- Product details
-- Sales transactions
-
-### ERP Data
-- Customer master records
-- Product categories
-- Business operational data
-
----
-
-## ⚙️ ETL Process
-
-### 1. Extract
-- Load raw CRM and ERP datasets into the Bronze Layer.
-
-### 2. Transform
-- Clean and standardize source data.
-- Remove duplicates.
-- Handle missing values.
-- Validate business rules.
-
-### 3. Load
-- Populate Silver Layer tables.
-- Create Gold Layer fact and dimension tables.
-
----
-
-## 📈 Data Model
-
-The Gold Layer follows a Star Schema design.
-
-### Fact Table
-- Fact Sales
-
-### Dimension Tables
-- Dim Customer
-- Dim Product
-
-
-This structure enables fast analytical queries and reporting.
-
----
-
-## ✅ Data Quality Checks
-
-The project includes validation processes to ensure:
-
-- No duplicate records
-- Valid primary keys
-- Consistent date formats
-- Accurate business calculations
-- Complete and reliable data
-
----
-
-## 💡 Business Value
-
-This Data Warehouse supports:
-
-- Sales Performance Analysis
-- Customer Segmentation
-- Product Performance Tracking
-- Trend Analysis
-- Business Intelligence Reporting
-
----
-
-## 🚀 Key Skills Demonstrated
-
-- SQL Development
-- Data Warehousing
-- ETL Pipeline Design
-- Data Modeling
-- Data Cleansing
-- Data Validation
-- Star Schema Design
-- Business Intelligence Concepts
-
----
-
-## 🔮 Future Enhancements
-
-- Incremental Data Loading
-- SQL Server Agent Scheduling
-- Power BI Dashboard Integration
-- Data Pipeline Automation
-- Query Performance Optimization
-
----
-
-## 👨‍💻 Author
-
-**Kiran**
-
-Aspiring Data Analyst | SQL | Excel | Power BI
-
-GitHub: https://github.com/kiran5814
+**Katta Satya Chandra Kiran** · [Portfolio](https://kiran5814.github.io/) · [LinkedIn](https://www.linkedin.com/in/satya-chandra-kiran-katta-b49a84286)
