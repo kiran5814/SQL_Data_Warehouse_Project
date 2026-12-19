@@ -44,4 +44,4 @@ One duplicate dimension match can turn a single sale into two rows. Comparing bo
 
 ---
 
-**Katta Satya Chandra Kiran** · [Portfolio](https://kiran5814.github.io/) · [LinkedIn](https://www.linkedin.com/in/satya-chandra-kiran-katta-b49a84286)
+**Katta Satya Chandra Kiran** · [Portfolio](https://kiran5814.github.io/) · [LinkedIn](https://www.linkedin.com/in/satya-chandra-kiran-katta/)
